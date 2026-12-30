@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ella UTBK Center — Try Out 1</title>
+<style>
+:root{--navy:#14243b;--gold:#c9a96e;--bg:#f4f6fa;--ink:#172033;--muted:#687386;--line:#e3e8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px}header .brand{font-weight:800;letter-spacing:.2px;font-size:18px}header small{color:#cbd5e1}
+main{max-width:1050px;margin:22px auto;padding:0 14px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px #16243b08}
+h1,h2,h3,p{margin-top:0}h1{font-size:24px}h2{font-size:19px}.muted{color:var(--muted)}.gold{color:var(--gold)}
+input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:6px 0 12px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 15px;cursor:pointer;background:var(--navy);color:#fff;font-weight:650}
+button.secondary{background:#eef2f7;color:var(--navy)}button.goldbtn{background:var(--gold);color:#172033}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.hidden{display:none!important}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{border:1px solid var(--line);border-radius:13px;padding:15px}.tile strong{display:block;font-size:18px}
+.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;color:var(--navy)}
+.qgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:12px 0}.qnum{padding:9px 0;background:#f0f3f7;color:var(--ink);border:1px solid var(--line)}.qnum.active{background:var(--navy);color:#fff}.qnum.answered{border-color:#36a477;background:#eaf8f1}.qnum.flagged{box-shadow:inset 0 -3px var(--gold)}
+.choice{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}.choice input{width:auto;margin:0}.choice.selected{border-color:var(--navy);background:#f0f4fa}
+iframe{width:100%;height:480px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+.note{background:#fff8e9;border:1px solid #f1dfb8;padding:12px;border-radius:10px;color:#70551f;font-size:13px}
+@media(max-width:620px){main{margin:12px auto}.tiles{grid-template-columns:1fr}.qgrid{grid-template-columns:repeat(5,1fr)}iframe{height:390px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ Ella UTBK Center</div><small>Try Out 1 · Pola UTBK</small></header>
+<main>
+<section id="login" class="panel">
+<h1>Selamat datang di <span class="gold">Ella UTBK Center</span></h1>
+<p class="muted">Masuk untuk memulai Try Out 1.</p>
+<label>Nama lengkap</label><input id="studentName" placeholder="Masukkan nama lengkap">
+<label>Asal kelas (opsional)</label><input id="studentClass" placeholder="Contoh: XII IPA">
+<button onclick="login()">Masuk ke dashboard</button>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<div class="row spread"><div><h1>Halo, <span id="helloName"></span>!</h1><p class="muted">Siap mengukur kemampuan UTBK-mu?</p></div><button class="secondary" onclick="logout()">Keluar</button></div>
+<div class="tiles">
+<div class="tile"><span class="muted">Penalaran Umum</span><strong>30 soal</strong><span class="muted">Waktu 30 menit</span><p><button onclick="startSection('PU')">Mulai PU</button></p></div>
+<div class="tile"><span class="muted">Pengetahuan dan Pemahaman Umum</span><strong>20 soal</strong><span class="muted">Waktu 15 menit</span><p><button onclick="startSection('PPU')">Mulai PPU</button></p></div>
+</div>
+<p class="note">Kerjakan PU dan PPU secara terpisah. Waktu dimulai saat tombol mulai ditekan. Pastikan koneksi internet stabil dan jangan menutup halaman selama ujian.</p>
+</div>
+<div id="previousResult" class="panel hidden"></div>
+</section>
+
+<section id="exam" class="hidden">
+<div class="panel">
+<div class="row spread"><div><div class="muted" id="sectionLabel"></div><h2 id="examTitle">Soal</h2></div><div class="timer" id="timer">30:00</div></div>
+<p class="muted" id="progress"></p>
+<div class="qgrid" id="qgrid"></div>
+<div class="row spread"><button class="secondary" onclick="prevQ()">← Sebelumnya</button><button class="secondary" onclick="toggleFlag()">⚑ Ragu-ragu</button><button onclick="nextQ()">Berikutnya →</button></div>
+</div>
+<div class="panel">
+<h2 id="questionHeading">Nomor 1</h2>
+<p class="muted">Baca soal pada tampilan dokumen di bawah, lalu pilih jawaban.</p>
+<div class="note" id="pageNote"></div>
+<iframe id="pdfFrame" title="Dokumen soal Try Out 1" src="soal-to1.pdf#page=5&zoom=page-width"></iframe>
+<div id="choices"></div>
+<div class="row spread" style="margin-top:14px"><button class="secondary" onclick="backDashboard()">Simpan & keluar</button><button class="goldbtn" onclick="submitSection()">Selesaikan sesi</button></div>
+</div>
+</section>
+
+<section id="result" class="hidden panel">
+<h1>Hasil sesi</h1><div id="resultContent"></div>
+<button onclick="backDashboard()">Kembali ke dashboard</button>
+</section>
+</main>
+<script>
+const keys={PU:["A","C","D","A","E","C","B","C","E","B","B","E","C","B","C","C","E","A","B","B","E","A","C","E","A","D","B","C","C","D"],PPU:["C","A","B","B","E","D","D","E","B","B","C","B","B","D","E","C","E","E","D","A"]};
+let name="",klass="",section="PU",idx=0,answers={},flags={},seconds=1800,clock=null;
+function show(id){["login","dashboard","exam","result"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function login(){name=document.getElementById("studentName").value.trim();klass=document.getElementById("studentClass").value.trim();if(!name){alert("Masukkan nama lengkap terlebih dahulu.");return}document.getElementById("helloName").textContent=name;show("dashboard")}
+function logout(){if(clock)clearInterval(clock);show("login")}
+function startSection(s){section=s;idx=0;answers[s]=answers[s]||{};flags[s]=flags[s]||{};seconds=s==="PU"?1800:900;show("exam");render();startClock()}
+function startClock(){if(clock)clearInterval(clock);clock=setInterval(()=>{seconds--;document.getElementById("timer").textContent=fmt(seconds);if(seconds<=0){clearInterval(clock);submitSection(true)}},1000);document.getElementById("timer").textContent=fmt(seconds)}
+function fmt(s){return String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")+":"+String(Math.max(0,s)%60).padStart(2,"0")}
+function total(){return section==="PU"?30:20}
+function render(){let n=total();document.getElementById("sectionLabel").textContent=section==="PU"?"PENALARAN UMUM":"PENGETAHUAN DAN PEMAHAMAN UMUM";document.getElementById("examTitle").textContent=section+" · Try Out 1";document.getElementById("questionHeading").textContent="Nomor "+(idx+1);document.getElementById("progress").textContent=Object.keys(answers[section]).length+" dari "+n+" soal dijawab";document.getElementById("pageNote").textContent=section==="PU"?"Soal PU terdapat pada bagian Penalaran Umum dalam PDF. Gunakan nomor soal 1–30.":"Soal PPU terdapat pada bagian Pengetahuan dan Pemahaman Umum dalam PDF. Bacaan teks tetap tersedia pada halaman dokumen.";
+let page=section==="PU"?5:12;document.getElementById("pdfFrame").src="soal-to1.pdf#page="+page+"&zoom=page-width";
+let g=document.getElementById("qgrid");g.innerHTML="";for(let i=0;i<n;i++){let b=document.createElement("button");b.textContent=i+1;b.className="qnum"+(i===idx?" active":"")+(answers[section][i]?" answered":"")+(flags[section][i]?" flagged":"");b.onclick=()=>{idx=i;render()};g.appendChild(b)}
+let c=document.getElementById("choices");c.innerHTML="";["A","B","C","D","E"].forEach(a=>{let l=document.createElement("label");l.className="choice"+(answers[section][idx]===a?" selected":"");l.innerHTML='<input type="radio" name="answer" '+(answers[section][idx]===a?"checked":"")+'><b>'+a+'</b><span>Pilih jawaban '+a+'</span>';l.onclick=()=>{answers[section][idx]=a;render()};c.appendChild(l)})}
+function prevQ(){if(idx>0){idx--;render()}}function nextQ(){if(idx<total()-1){idx++;render()}}
+function toggleFlag(){flags[section][idx]=!flags[section][idx];render()}
+function submitSection(auto=false){if(!auto&&!confirm("Selesaikan sesi "+section+" sekarang?"))return;if(clock)clearInterval(clock);let correct=0,answered=0;keys[section].forEach((k,i)=>{if(answers[section][i])answered++;if(answers[section][i]===k)correct++});let blank=total()-answered;let html='<p><b>'+name+'</b> · '+section+'</p><div class="tiles"><div class="tile"><span class="muted">Benar</span><strong>'+correct+'</strong></div><div class="tile"><span class="muted">Terjawab</span><strong>'+answered+'/'+total()+'</strong></div><div class="tile"><span class="muted">Kosong</span><strong>'+blank+'</strong></div><div class="tile"><span class="muted">Persentase benar</span><strong>'+Math.round(correct/total()*100)+'%</strong></div></div><p class="note">Skor ini adalah koreksi jumlah benar sederhana, bukan skor IRT resmi. Pastikan kunci jawaban telah diverifikasi tutor.</p>';document.getElementById("resultContent").innerHTML=html;show("result");}
+function backDashboard(){if(clock)clearInterval(clock);show("dashboard")}
+</script>
+</body></html>
